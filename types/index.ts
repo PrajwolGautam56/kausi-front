@@ -28,6 +28,15 @@ export type Package = {
 export type SiteContent = {
   hero: { eyebrow: string; title: string; subtitle: string; image: string };
   about: { eyebrow: string; title: string; description: string };
+  hall: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    image: string;
+    secondaryImage: string;
+    capacity: number;
+    features: string[];
+  };
   rooms: Room[];
   packages: Package[];
   contact: {
@@ -56,6 +65,11 @@ export type Booking = {
   specialRequests?: string;
   status?: "pending" | "confirmed" | "checked-in" | "completed" | "cancelled";
   source?: "website" | "walk-in" | "phone" | "partner";
+  bookingType?: "room" | "hall";
+  eventType?: string;
+  eventDate?: string;
+  eventTime?: string;
+  expectedGuests?: number;
   total?: number;
   createdAt?: string;
 };

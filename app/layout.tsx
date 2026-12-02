@@ -17,7 +17,7 @@ const body = Manrope({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "Hotel Kausi | Boutique Hotel in Pokhara Lakeside", template: "%s | Hotel Kausi" },
-  description: "A modern four-star boutique hotel in Lakeside, Pokhara, with balcony rooms, mountain views, restaurant, rooftop events and warm Nepali hospitality.",
+  description: "A modern three-star boutique hotel in Lakeside, Pokhara, with balcony rooms, mountain views, dining, a 100+ guest event hall and warm Nepali hospitality.",
   keywords: ["Hotel Kausi", "Pokhara hotel", "Lakeside hotel", "hotel near Phewa Lake", "Pokhara accommodation"],
   alternates: { canonical: "/" },
   openGraph: {

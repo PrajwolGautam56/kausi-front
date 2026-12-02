@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import type { SiteContent } from "@/types";
+import { defaultContent } from "@/data/defaults";
 
 const formatNpr = (value: number) => new Intl.NumberFormat("en-NP").format(value);
 const today = new Date().toISOString().slice(0, 10);
@@ -33,7 +34,10 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
   const [content, setContent] = useState(initialContent);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [bookingMode, setBookingMode] = useState<"room" | "hall">("room");
   const [selectedRoom, setSelectedRoom] = useState(initialContent.rooms[0].id);
+  const [roomFilter, setRoomFilter] = useState("all");
+  const [guestFilter, setGuestFilter] = useState(1);
 
   useEffect(() => {
     fetch("/api/content")
@@ -42,10 +46,22 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
       .catch(() => undefined);
   }, []);
 
-  const openBooking = (roomId?: string) => {
+  const openBooking = (roomId?: string, mode: "room" | "hall" = "room") => {
     if (roomId) setSelectedRoom(roomId);
+    setBookingMode(mode);
     setBookingOpen(true);
   };
+
+  const hall = content.hall || defaultContent.hall;
+  const filteredRooms = content.rooms.filter((room) => {
+    const roomText = `${room.name} ${room.beds}`.toLowerCase();
+    const matchesGuests = room.capacity >= guestFilter;
+    const matchesType = roomFilter === "all"
+      || (roomFilter === "double" && /(double|queen|king)/.test(roomText))
+      || (roomFilter === "twin" && /(twin|single)/.test(roomText))
+      || (roomFilter === "family" && (room.capacity >= 3 || roomText.includes("family")));
+    return matchesGuests && matchesType;
+  });
 
   return (
     <main>
@@ -58,6 +74,7 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
           <a href="#story" onClick={() => setMenuOpen(false)}>Our story</a>
           <a href="#rooms" onClick={() => setMenuOpen(false)}>Rooms</a>
           <a href="#dining" onClick={() => setMenuOpen(false)}>Dining</a>
+          <a href="#hall" onClick={() => setMenuOpen(false)}>Hall</a>
           <a href="#experiences" onClick={() => setMenuOpen(false)}>Experiences</a>
           <a href="#location" onClick={() => setMenuOpen(false)}>Location</a>
         </nav>
@@ -78,6 +95,11 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
           <div className="hero-actions">
             <button className="button button-copper" onClick={() => openBooking()}>Check availability</button>
             <a href="#rooms" className="text-link light-link">Explore our rooms <ArrowDown size={16} /></a>
+          </div>
+          <div className="hero-facts" aria-label="Hotel highlights">
+            <span><b>★★★</b> Three-star comfort</span>
+            <span>Lakeside-6, Pokhara</span>
+            <span>100+ guest event hall</span>
           </div>
         </div>
         <div className="hero-note"><MapPin size={16} /><span>Lakeside-6, Pokhara<br /><small>Minutes from Phewa Lake</small></span></div>
@@ -100,18 +122,26 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
         <div className="story-visual">
           <div className="image-frame main-frame"><Image src="/images/balcony-view.jpg" alt="Private balcony overlooking green hills" fill sizes="(max-width: 900px) 100vw, 42vw" /></div>
           <div className="image-frame inset-frame"><Image src="/images/hotel-entrance-night.jpg" alt="Hotel Kausi courtyard entrance at night" fill sizes="220px" /></div>
-          <div className="story-seal"><Image src="/brand/hotel-kausi-mark.svg" alt="" width={58} height={50} /><span>FOUR-STAR<br />BOUTIQUE STAY</span></div>
+          <div className="story-seal"><Image src="/brand/hotel-kausi-mark.svg" alt="" width={58} height={50} /><span>THREE-STAR<br />BOUTIQUE STAY</span></div>
         </div>
       </section>
 
       <section id="rooms" className="rooms-section section">
         <div className="page-shell">
           <div className="section-heading split-heading">
-            <div><p className="eyebrow">Rooms & suites</p><h2>A room for every way you travel</h2></div>
+            <div><p className="eyebrow">Rooms & suites</p><h2>Find your room in Pokhara</h2></div>
             <p>Thoughtful comforts, generous layouts and views that keep Pokhara close—even when you choose to stay in.</p>
           </div>
+          <div className="room-filters" aria-label="Filter rooms and suites">
+            <div className="filter-buttons">
+              {[["all", "All rooms"], ["double", "Double"], ["twin", "Twin"], ["family", "Family"]].map(([value, label]) => (
+                <button key={value} aria-pressed={roomFilter === value} onClick={() => setRoomFilter(value)}>{label}</button>
+              ))}
+            </div>
+            <label><Users size={16} /><span>Guests</span><select value={guestFilter} onChange={(event) => setGuestFilter(Number(event.target.value))}><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select><ChevronDown size={14} /></label>
+          </div>
           <div className="room-grid">
-            {content.rooms.map((room) => (
+            {filteredRooms.map((room) => (
               <article className="room-card" key={room.id}>
                 <div className="room-image">
                   <Image src={room.image} alt={room.name} fill sizes="(max-width: 800px) 100vw, 33vw" />
@@ -126,6 +156,7 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
                 </div>
               </article>
             ))}
+            {filteredRooms.length === 0 && <div className="room-empty"><BedDouble /><h3>No exact match</h3><p>Try another room type or guest count, or call our reception for a tailored arrangement.</p><button className="text-link" onClick={() => { setRoomFilter("all"); setGuestFilter(1); }}>Show all rooms</button></div>}
           </div>
         </div>
       </section>
@@ -146,6 +177,23 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
             <li><Check /> Room service for quiet evenings in</li>
           </ul>
           <a href={`tel:${content.contact.phone.replace(/\s/g, "")}`} className="button button-outline">Reserve a table</a>
+        </div>
+      </section>
+
+      <section id="hall" className="hall-section section">
+        <div className="page-shell hall-layout">
+          <div className="hall-visual">
+            <Image src={hall.image} alt="Hotel Kausi event venue prepared for a gathering" fill sizes="(max-width: 900px) 100vw, 58vw" />
+            <div className="hall-capacity"><strong>{hall.capacity}+</strong><span>guest<br />capacity</span></div>
+            <div className="hall-inset"><Image src={hall.secondaryImage} alt="Hotel Kausi indoor event hall" fill sizes="260px" /></div>
+          </div>
+          <div className="hall-copy">
+            <p className="eyebrow">{hall.eyebrow}</p>
+            <h2>{hall.title}</h2>
+            <p className="lead">{hall.description}</p>
+            <div className="hall-features">{hall.features.map((feature) => <span key={feature}><Check /> {feature}</span>)}</div>
+            <div className="hall-actions"><button className="button button-copper" onClick={() => openBooking(undefined, "hall")}>Enquire for the hall</button><a className="text-link" href={`tel:${content.contact.phone.replace(/[^+\d]/g, "")}`}>Speak to our events team</a></div>
+          </div>
         </div>
       </section>
 
@@ -199,8 +247,8 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
       <footer>
         <div className="footer-main page-shell">
           <div className="footer-brand"><Image src="/brand/hotel-kausi-mark.svg" alt="" width={80} height={68} /><h3>Hotel Kausi</h3><p>A modern boutique experience in the heart of Pokhara Lakeside.</p><div className="socials"><a href="https://www.facebook.com/hotelkausi" aria-label="Facebook"><Facebook /></a><a href="#" aria-label="Instagram"><Instagram /></a></div></div>
-          <div><h4>Explore</h4><a href="#story">Our story</a><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#experiences">Packages</a></div>
-          <div><h4>Guest services</h4><a href="#rooms">Book a room</a><a href="#location">Directions</a><a href={`tel:${content.contact.phone}`}>Airport transfer</a><a href={`mailto:${content.contact.email}`}>Contact us</a></div>
+          <div><h4>Explore</h4><a href="#story">Our story</a><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#hall">Event hall</a><a href="#experiences">Packages</a></div>
+          <div><h4>Guest services</h4><a href="#rooms">Book a room</a><button className="footer-link-button" onClick={() => openBooking(undefined, "hall")}>Book the hall</button><a href="#location">Directions</a><a href={`tel:${content.contact.phone}`}>Airport transfer</a><a href={`mailto:${content.contact.email}`}>Contact us</a></div>
           <div className="footer-contact">
             <h4>Find us</h4><p>{content.contact.address}</p>
             <h4>Hotline & reception</h4>
@@ -213,7 +261,7 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
         <div className="footer-bottom page-shell"><span>© {new Date().getFullYear()} Hotel Kausi. All rights reserved.</span><span>A modern boutique experience · Pokhara, Nepal</span><a href="/admin">Staff login</a></div>
       </footer>
 
-      {bookingOpen && <BookingModal content={content} roomId={selectedRoom} onClose={() => setBookingOpen(false)} />}
+      {bookingOpen && <BookingModal content={content} roomId={selectedRoom} initialMode={bookingMode} onClose={() => setBookingOpen(false)} />}
     </main>
   );
 }
@@ -231,34 +279,44 @@ function QuickBook({ rooms, selectedRoom, setSelectedRoom, onBook }: { rooms: Si
   </div>;
 }
 
-function BookingModal({ content, roomId, onClose }: { content: SiteContent; roomId: string; onClose: () => void }) {
+function BookingModal({ content, roomId, initialMode, onClose }: { content: SiteContent; roomId: string; initialMode: "room" | "hall"; onClose: () => void }) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [mode, setMode] = useState<"room" | "hall">(initialMode);
   const [checkIn, setCheckIn] = useState(today);
   const tomorrow = useMemo(() => { const d = new Date(`${checkIn}T12:00:00`); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); }, [checkIn]);
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); setStatus("loading");
     const data = Object.fromEntries(new FormData(e.currentTarget));
     try {
-      const res = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, adults: Number(data.adults), children: Number(data.children), rooms: 1, source: "website" }) });
+      const payload = mode === "hall"
+        ? { ...data, bookingType: "hall", expectedGuests: Number(data.expectedGuests), source: "website" }
+        : { ...data, bookingType: "room", adults: Number(data.adults), children: Number(data.children), rooms: 1, source: "website" };
+      const res = await fetch("/api/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const json = await res.json(); if (!res.ok) throw new Error(json.error || "Could not send booking request");
       setStatus("success"); setMessage(`Request received. Your reference is ${json.booking.reference}. Our team will contact you shortly.`);
     } catch (err) { setStatus("error"); setMessage(err instanceof Error ? err.message : "Something went wrong"); }
   };
   return <div className="modal-backdrop" onMouseDown={onClose}><div className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-title" onMouseDown={(e) => e.stopPropagation()}>
     <button className="modal-close" onClick={onClose} aria-label="Close booking form"><X /></button>
-    <div className="modal-aside"><Image src="/images/deluxe-double-balcony.jpg" alt="Deluxe room" fill sizes="35vw" /><div><Sparkles /><p>Book direct</p><span>Personal assistance from our Pokhara reservations team.</span></div></div>
-    <div className="modal-form"><p className="eyebrow">Plan your stay</p><h2 id="booking-title">Request a reservation</h2>
+    <div className="modal-aside"><Image src={mode === "hall" ? (content.hall || defaultContent.hall).image : "/images/deluxe-double-balcony.jpg"} alt={mode === "hall" ? "Hotel Kausi event venue" : "Deluxe room"} fill sizes="35vw" /><div><Sparkles /><p>{mode === "hall" ? "Plan it with us" : "Book direct"}</p><span>Personal assistance from our Pokhara reservations and events team.</span></div></div>
+    <div className="modal-form"><p className="eyebrow">Plan your {mode === "hall" ? "event" : "stay"}</p><h2 id="booking-title">{mode === "hall" ? "Enquire for the hall" : "Request a reservation"}</h2>
+      <div className="booking-type-tabs" aria-label="Booking type"><button type="button" className={mode === "room" ? "active" : ""} onClick={() => { setMode("room"); setStatus("idle"); }}>Room stay</button><button type="button" className={mode === "hall" ? "active" : ""} onClick={() => { setMode("hall"); setStatus("idle"); }}>Event hall</button></div>
       {status === "success" ? <div className="success-state"><div><Check /></div><h3>Thank you</h3><p>{message}</p><button className="button button-dark" onClick={onClose}>Done</button></div> : <form onSubmit={submit}>
-        <div className="form-row"><label>Check in<input required name="checkIn" type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} /></label><label>Check out<input required name="checkOut" type="date" min={tomorrow} defaultValue={tomorrow} /></label></div>
-        <label>Room type<select name="roomId" defaultValue={roomId}>{content.rooms.map((r) => <option value={r.id} key={r.id}>{r.name} — NPR {formatNpr(r.price)}</option>)}</select></label>
-        <div className="form-row"><label>Adults<select name="adults" defaultValue="2"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Children<select name="children" defaultValue="0"><option>0</option><option>1</option><option>2</option><option>3</option></select></label></div>
+        {mode === "room" ? <>
+          <div className="form-row"><label>Check in<input required name="checkIn" type="date" min={today} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} /></label><label>Check out<input required name="checkOut" type="date" min={tomorrow} defaultValue={tomorrow} /></label></div>
+          <label>Room type<select name="roomId" defaultValue={roomId}>{content.rooms.map((r) => <option value={r.id} key={r.id}>{r.name} — NPR {formatNpr(r.price)}</option>)}</select></label>
+          <div className="form-row"><label>Adults<select name="adults" defaultValue="2"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Children<select name="children" defaultValue="0"><option>0</option><option>1</option><option>2</option><option>3</option></select></label></div>
+        </> : <>
+          <div className="form-row"><label>Event date<input required name="eventDate" type="date" min={today} defaultValue={today} /></label><label>Preferred time<input required name="eventTime" type="time" defaultValue="10:00" /></label></div>
+          <div className="form-row"><label>Event type<select required name="eventType" defaultValue="Meeting"><option>Meeting</option><option>Conference</option><option>Wedding / reception</option><option>Birthday / celebration</option><option>Family gathering</option><option>Other event</option></select></label><label>Expected guests<input required name="expectedGuests" type="number" min="1" max="500" defaultValue="100" /></label></div>
+        </>}
         <label>Full name<input required name="guestName" placeholder="Your name" /></label>
         <div className="form-row"><label>Email<input required name="email" type="email" placeholder="you@example.com" /></label><label>Phone<input required name="phone" type="tel" placeholder="+977…" /></label></div>
-        <label>Special requests<textarea name="specialRequests" placeholder="Airport pickup, dietary needs, celebration…" rows={3} /></label>
+        <label>Special requests<textarea name="specialRequests" placeholder={mode === "hall" ? "Seating layout, catering, decoration, event details…" : "Airport pickup, dietary needs, celebration…"} rows={3} /></label>
         {status === "error" && <p className="form-error">{message}</p>}
-        <button className="button button-copper full-button" disabled={status === "loading"}>{status === "loading" ? "Sending…" : "Request reservation"}</button>
-        <small className="form-note">This is a reservation request. Your stay is confirmed after our team contacts you.</small>
+        <button className="button button-copper full-button" disabled={status === "loading"}>{status === "loading" ? "Sending…" : mode === "hall" ? "Send hall enquiry" : "Request reservation"}</button>
+        <small className="form-note">This is a request. Your {mode === "hall" ? "event" : "stay"} is confirmed after our team contacts you.</small>
       </form>}
     </div>
   </div></div>;

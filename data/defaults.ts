@@ -10,7 +10,16 @@ export const defaultContent: SiteContent = {
   about: {
     eyebrow: "Welcome to Hotel Kausi",
     title: "The calm side of Lakeside",
-    description: "Hotel Kausi brings together the character of Pokhara and the ease of a contemporary four-star stay. Step out for the energy of Lakeside, or stay in for mountain views, relaxed dining and attentive around-the-clock service.",
+    description: "Hotel Kausi brings together the character of Pokhara and the ease of a contemporary three-star stay. Step out for the energy of Lakeside, or stay in for mountain views, relaxed dining and attentive around-the-clock service.",
+  },
+  hall: {
+    eyebrow: "Meetings · gatherings · celebrations",
+    title: "A versatile hall for moments that matter",
+    description: "Host a focused meeting, family gathering, celebration or private event in a flexible indoor venue supported by the Hotel Kausi team.",
+    image: "/images/rooftop-event.jpg",
+    secondaryImage: "/images/event-hall-panorama.jpg",
+    capacity: 100,
+    features: ["100+ guests", "Flexible seating layouts", "Food & beverage service", "Event support team"],
   },
   rooms: [
     {
@@ -113,6 +122,7 @@ export const demoBookings: Booking[] = [
     rooms: 1,
     status: "confirmed",
     source: "website",
+    bookingType: "room",
     total: 19500,
     createdAt: "2026-11-22T10:20:00.000Z",
   },
@@ -131,6 +141,7 @@ export const demoBookings: Booking[] = [
     rooms: 1,
     status: "pending",
     source: "phone",
+    bookingType: "room",
     total: 17000,
     createdAt: "2026-11-24T08:40:00.000Z",
   },
