@@ -5,7 +5,9 @@ export default function Home() {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Hotel",
-    name: "Hotel Kausi",
+    name: "Hotel Kausi by Nepal Hospitality",
+    alternateName: "Hotel Kausi",
+    brand: { "@type": "Brand", name: "Nepal Hospitality" },
     image: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/images/hotel-exterior-night.jpg`,
     description: defaultContent.about.description,
     address: {

@@ -68,7 +68,7 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
       <header className="site-header">
         <a href="#home" className="brand" aria-label="Hotel Kausi home">
           <Image src="/brand/hotel-kausi-mark.svg" alt="" width={48} height={42} priority />
-          <span><strong>Hotel Kausi</strong><small>POKHARA · NEPAL</small></span>
+          <span><strong>Hotel Kausi</strong><small>BY NEPAL HOSPITALITY</small></span>
         </a>
         <nav className={menuOpen ? "nav-links open" : "nav-links"} aria-label="Main navigation">
           <a href="#story" onClick={() => setMenuOpen(false)}>Our story</a>
@@ -89,6 +89,7 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
         <Image src={content.hero.image} alt="Hotel Kausi illuminated at dusk" fill priority sizes="100vw" className="hero-image" />
         <div className="hero-shade" />
         <div className="hero-content page-shell">
+          <div className="hero-affiliation"><span>Hotel Kausi</span><i /> By Nepal Hospitality</div>
           <p className="eyebrow light">{content.hero.eyebrow}</p>
           <h1>{content.hero.title}</h1>
           <p className="hero-copy">{content.hero.subtitle}</p>
@@ -246,7 +247,7 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
 
       <footer>
         <div className="footer-main page-shell">
-          <div className="footer-brand"><Image src="/brand/hotel-kausi-mark.svg" alt="" width={80} height={68} /><h3>Hotel Kausi</h3><p>A modern boutique experience in the heart of Pokhara Lakeside.</p><div className="socials"><a href="https://www.facebook.com/hotelkausi" aria-label="Facebook"><Facebook /></a><a href="#" aria-label="Instagram"><Instagram /></a></div></div>
+          <div className="footer-brand"><Image src="/brand/hotel-kausi-mark.svg" alt="" width={80} height={68} /><h3>Hotel Kausi</h3><strong className="footer-affiliation">By Nepal Hospitality</strong><p>A modern boutique experience in the heart of Pokhara Lakeside.</p><div className="socials"><a href="https://www.facebook.com/hotelkausi" aria-label="Facebook"><Facebook /></a><a href="#" aria-label="Instagram"><Instagram /></a></div></div>
           <div><h4>Explore</h4><a href="#story">Our story</a><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#hall">Event hall</a><a href="#experiences">Packages</a></div>
           <div><h4>Guest services</h4><a href="#rooms">Book a room</a><button className="footer-link-button" onClick={() => openBooking(undefined, "hall")}>Book the hall</button><a href="#location">Directions</a><a href={`tel:${content.contact.phone}`}>Airport transfer</a><a href={`mailto:${content.contact.email}`}>Contact us</a></div>
           <div className="footer-contact">
@@ -258,7 +259,7 @@ export default function LandingPage({ initialContent }: { initialContent: SiteCo
             <a href={`mailto:${content.contact.email}`}>{content.contact.email}</a>
           </div>
         </div>
-        <div className="footer-bottom page-shell"><span>© {new Date().getFullYear()} Hotel Kausi. All rights reserved.</span><span>A modern boutique experience · Pokhara, Nepal</span><a href="/admin">Staff login</a></div>
+        <div className="footer-bottom page-shell"><span>© {new Date().getFullYear()} Hotel Kausi by Nepal Hospitality. All rights reserved.</span><span>A modern boutique experience · Pokhara, Nepal</span><a href="/admin">Staff login</a></div>
       </footer>
 
       {bookingOpen && <BookingModal content={content} roomId={selectedRoom} initialMode={bookingMode} onClose={() => setBookingOpen(false)} />}
